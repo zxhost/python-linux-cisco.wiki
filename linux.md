@@ -9,4 +9,5 @@
   7, grep -E -v "\<swap|proc|sysfs\>"awk '{print $1}'  /etc/fstab
   8, mount -n -o remount,rw /
   9,内核参数，/etc/sysctl.conf ------> sysctl -p
-
+  10,PAM:pluggable authentication Module: /etc/pam.d/*
+   
