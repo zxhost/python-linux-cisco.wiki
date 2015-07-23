@@ -64,6 +64,23 @@ echo -e "\t welcome to  \033[31mzxhostmcom\033[0m linux"
 chmod +x rc.sysinit
 
 脚本：
-file=
 
- 
+/etc/inittab:
+    设定默认运行级别
+    初始化系统文件
+
+/etc/rc.d/rc.sysinit:
+    检测并以读写的方式重新挂载根文件系统；
+    设定主机名；
+    检测并挂载/etc/fatab中的其他文件系统
+    启动swap分区，
+    初始化外围硬件设备的驱动。
+    根据/etc/sysctl.conf设定内核参数；
+    激活udev和selinux
+    激活LVM和RAID设备
+    清理过期的锁和pid文件
+    装载键映射。
+    
+
+任务：完成一个真正的linux系统。必行谢谢
+    
