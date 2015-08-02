@@ -263,7 +263,7 @@ proc        /proc   proc    defaults    0 0
 mke2fs -j /dev/hda2
 zcat /root/xxx.gz | cpio -id
 
-cat /etc/init.d/function
+cat /etc/rc.d/init.d/functions
 脚本编程知识：查看变量字符长度echo ${#A}
 stty -F /dev/console size | cut -d '' -f2
 stty -F /dev/console size | awk '{print $2}'
