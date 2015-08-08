@@ -7,7 +7,7 @@ sysctl -W kenerl.hostname='mail.zxhost.com'---（以/proc/sys为目录）
 可以修改/etc/sysctl.conf  ----永久有效，不可直接生效。如果立即生效执行sysctl -p,
 注意：sysctl -a --显示所有内核参数。
 
-看系统装载的模块：lsmod
+查看系统装载的模块：lsmod
 装载模块：modprobe 模块名
 卸载模块：modprobe -r 模块名
 查看模块信息：modinfo 模块名（查看依赖关系）
@@ -252,6 +252,8 @@ proc        /proc   proc    defaults    0 0
     mount -n -o remount,rw /
     echo "set the hostname...."
     [ -f /etc/syscofnig/network ] && . /etc/sysconfig/network
+    [ -z $HOSTNAME -o "$HOSTNAME"=='(none)' ] && HOSTNAME=localhost
+    /bin/hostname $HOSTNAME
 主机名：
     vi /etc/sysconfig/network
         HOATNAME="mail.zxhost.com"
@@ -303,3 +305,63 @@ sucess "starint tserer....."
 success "string hello world ..."
 failure "stoping tserver....."
 
+启动网络功能：
+    echo “initializing network device.....”
+    /sbin/insmod /lib/modules/mii.ko
+    /sbin/insmod /lib/modules/pcnet32.ko
+
+vi /etc/rc.d/init.d/network
+    prog=network
+    . /etc/rc.d/init.d/functions
+    conf=/etc/sysconfig/network-scripts/ifcfg-eth0
+    . $conf
+
+    start() {
+         ifconfig eth0 $ipaddr/$netmask up
+         [ -z $GATEWAY ] && route add default gw $gateway
+}
+
+    stop() {
+        ifconfig eth0 down
+}
+
+    status() {
+        ifconfig eth0
+}
+
+    usage() {
+         echo $prog:{start|stop|restart|status}
+}
+
+case $1 in 
+start)
+    start
+    success "config network eth0"
+    ;;
+stop)
+    stop
+    success "stop network card eth0"
+    ;;
+restart)
+    stop
+    start
+    success "restart network card eth0"
+    ;;
+status)
+    status
+    ;;
+*)
+    usage
+    exit 1
+    ;;
+csac
+mkdir /etc/sysconfig/network-scripts/ifcfg-eth0
+    device=eth0
+    bootproto=static
+    ipaddr=192.168.1.2
+    netmask=255.255.255.0
+    gateway=192.168.1.1
+    onboot=yes
+
+ln -sv ../init.d/network K90network
+ln -sv ../init.d/network S10network 
