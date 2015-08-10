@@ -273,7 +273,7 @@ A = `stty -F /dev/console size` echo ${A#* }  从左向右
 vi /etc/rc.d/init.d/function
 
 #!/bin/bash
-#    
+#     
 screen=`stty -F /dev/console size 2> /dev/null`
 columns=${screen#* }
 [ -z $columns ] && columns=80 
@@ -365,3 +365,29 @@ mkdir /etc/sysconfig/network-scripts/ifcfg-eth0
 
 ln -sv ../init.d/network K90network
 ln -sv ../init.d/network S10network 
+
+
+用户认证：pam
+/etc/pam.d/*  认证机制文件，pluggable authentication moudles
+
+nsswitch:Network service switch.
+库文件： libnss_file.so ,libnss_nis.so, libnss_ladp.so
+配置文件：/etc/nsswitch
+位置：/lib/libnss*
+
+cp -d 保留文件的链接 。。。
+
+复制三个文件：
+
+
+
+查看机器硬件信息
+    cat /proc/cpuinfo
+    lsusb
+    lspci
+    hal-device:硬件抽象层
+     
+如何编译busybox
+    busybox1.20.2
+    tar xf busybox.xxxx
+    
