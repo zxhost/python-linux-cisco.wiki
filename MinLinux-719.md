@@ -370,6 +370,7 @@ ln -sv ../init.d/network S10network
 用户认证：pam
 /etc/pam.d/*  认证机制文件，pluggable authentication moudles
 
+绕过pam用户登录系统。
 nsswitch:Network service switch.
 库文件： libnss_file.so ,libnss_nis.so, libnss_ladp.so
 配置文件：/etc/nsswitch
