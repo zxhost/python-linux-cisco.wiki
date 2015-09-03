@@ -367,13 +367,13 @@ ln -sv ../init.d/network K90network
 ln -sv ../init.d/network S10network 
 
 
-用户认证：pam
+用户认证：pam:可插入式的认证模块。
 /etc/pam.d/*  认证机制文件，pluggable authentication moudles
 
 绕过pam用户登录系统。
 nsswitch:Network service switch.
 库文件： libnss_file.so ,libnss_nis.so, libnss_ladp.so
-配置文件：/etc/nsswitch
+配置文件：/etc/nsswitch  网络服务转换。
 位置：/lib/libnss*
 
 cp -d 保留文件的链接 。。。
@@ -381,6 +381,22 @@ cp -d 保留文件的链接 。。。
 复制三个文件：
 
 
+单用户模式：
+   修改/etc/inittab
+       11:1:wait:/etc/rc.d/rc 1
+级别中Kill相应的进程
+man init 中的S
+cat /etc/init.d/single
+#!/bin/bash
+#
+case $1 in 
+start)
+;;
+*)
+echo "";;
+esac
+
+exec init -t1 S
 
 查看机器硬件信息
     cat /proc/cpuinfo
@@ -392,3 +408,20 @@ cp -d 保留文件的链接 。。。
     busybox1.20.2
     tar xf busybox.xxxx
     
+#########################################################
+全局变量作用域是整个bash进程
+局部（local）作用于为当前代码段，函数中的local范围，只在函数中有效。
+#!/bin/bash
+#
+a=1
+cc(){
+    a=$[3+5]
+    local a=$[3+2]
+}
+cc
+
+for i in `seq $a 20`; do
+    echo $i
+done
+
+###############################################
