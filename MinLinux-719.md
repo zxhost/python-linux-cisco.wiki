@@ -367,6 +367,30 @@ ln -sv ../init.d/network K90network
 ln -sv ../init.d/network S10network 
 
 
+1,开机提示信息：vi /mnt/sysroot/etc/issue 终端提示信息。。。
+
+2，挂载/etc/fstab额外的文件系统。 设备    挂载点   **   **
+    grep -v -E "\<swap|proc|sysfs\>" /etc/fstab | awk '{print $1}' | while read line; do 
+        awk '{print $1}' /proc/mounts | grep "^$line$"; done
+    
+    mount -n -o remount,rw /
+    [ $? -eq 0 ] && success "remount rootfs" || failure "remount rootfs" 
+    mount -a 
+    [ $? -eq 0 ] && success "mount other rootfs" || failure "mount rootfs" 
+3,如何设定内核参数：
+    vi etc/sysctl.conf
+        net.ipv4.ip_forward = 1
+    sysctl -p &> /dev/null
+    [ $? -eq 0 ] && success "kernel arging" || failure "kernel arging" 
+
+4,支持用户账号：
+     系统本身是pam（可插入认证模块：/etc/pam.d/*）
+     绕过pam，实现用户认证。/bin/login
+     nsswitch:Network Service Switch
+         库：libnss_file.so ,libnss_nis.so, libnss_ladp.so
+配置文件：/etc/nsswitch  网络服务转换。
+         配置文件：/etc/nsswitch.conf
+
 用户认证：pam:可插入式的认证模块。
 /etc/pam.d/*  认证机制文件，pluggable authentication moudles
 
@@ -379,6 +403,21 @@ nsswitch:Network service switch.
 cp -d 保留文件的链接 。。。
 
 复制三个文件：
+cp -d /lib/libnss_file* /mnt/sysroot/lib/
+cp -d /usr/lib/libnss3.so /usr/lib/libnssckbi.so /usr/lib/libnssutil3.so /mnt/sysroot/usr/lib/
+
+修改配置文件：
+    需要核心四行就可以了。
+    passwd:     files
+    shadow:     files
+    group:      files
+    hosts:      files dns
+
+修改关于用户的配置文件，
+修改登录inittab是mingetty，，，
+
+login复制到/mnt/sysroot/bin/login
+
 
 
 单用户模式：
