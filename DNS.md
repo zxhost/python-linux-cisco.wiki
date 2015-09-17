@@ -11,14 +11,20 @@ options {
     allow-query------定义容许谁来查询的，
 }
 
+默认给任何人递归查询。
 dig +norecurse -t A www.baidu.com @a.gtld-servers.net 不采用递归只返回参开答案。
 dig +trace -t A www.baidu.com @server 
-dig -t axfr zxhost.com -----获取区域的所有记录。
+dig -t axfr zxhost.com -----获取对方区域内的所有记录。
 dig -t ixfr=2015072201 zxhost.com -----表示在那个编号之后所有变化的数据，
 上两项只能让slave传送数据，
-allow-transfer {192.168.1.200;};------放在容许传送的区域，其他的区域定义为none
+在自己的区域下添加，
+allow-transfer {192.168.1.200/none;};------放在容许传送的区域，其他的区域定义为none
 masters {192.168.1.100;}; ------从服务器必须设置谁是主dns
-
+zone "zxhost.com"
+type 'slave';
+file "slaves/zxhost.com.zone";
+masters {192.168.1.110;};
+allow-transfer {none;};
 rndc -h
 配置：rndc-confgen > /etc/rndc.conf
 复制内容到named.conf文件内，从key "rndc-key"{}
