@@ -216,6 +216,17 @@ status)
     ;;
 esac
 chmod +x init.d/tserver
+#############################################################################
+cp /lib/modules/2.6.18-92.el5/kernel/drivers/net/mii.ko /mnt/sysroot/lib/modules
+cp /lib/modules/2.6.18-92.el5/kernel/drivers/net/pcnet32.ko /mnt/sysroot/lib/modules
+
+vi rc.sysinit
+    insmod /lib/modules/mii.ko
+    imsmod /lib/modules/pcnet32.ko
+    ifconfig eth0 192.168.1.163/24
+    ifconfig lo 127.0.0.1/8
+这样就可以启动网卡了。
+###################################################################################
 
 测试一下试试，
 mkdir /etc/rc.d/rc3.d
@@ -270,6 +281,48 @@ cat /etc/rc.d/init.d/functions
 stty -F /dev/console size | cut -d '' -f2
 stty -F /dev/console size | awk '{print $2}'
 A = `stty -F /dev/console size` echo ${A#* }  从左向右
+
+FILE=/usr/local/src
+${FILE#*/}: usr/local/src 从左往右，第一个/
+${FILE##*/}: src 从左往右，最后一个/
+
+${FILE%/*}: /usr/local 从右往左，第一个/，往左都移除
+${FILE%%/*}:    从右往左，最后一个/ ，往左都移除。
+
+脚本：
+#!/bin/bash
+#
+DEST=/mnt/sysroot
+libcp(){
+#!/bin/bash
+#
+DEST=/mnt/sysroot
+libcp(){
+        libpath=${1%/*}
+        [ ! -d $DEST$libpath ] && mkdir -p $DEST$libpath
+        [ ! -e $DEST$1 ] && cp $1 $DEST$libpath && echo "copy lib $1 finished"
+
+}
+
+bincp(){
+        cmdpath=${1%/*}
+        [ ! -d $DEST$cmdpath ] && mkdir -p $DEST$cmdpath
+        [ ! -e $DEST$1 ] && cp $1 $DEST$cmdpath
+        for LIB in `ldd $1 | grep -o "/.*lib\(64\)\{0,1\}/[^[:space:]]\{1,\}"`; do
+                libcp $LIB
+        done
+}
+
+read -p "your command:" cmd
+until [ $cmd == 'q' ]; do
+        ! which $cmd && echo "wrong command" && read -p "input againe:" cmd && continue
+        command=`which $cmd | grep -v "^alias" | grep -o "[^[:space:]]\{1,\}"`
+        bincp $command
+        echo "copy $command finished."
+        read -p "continue:" cmd
+done
+
+
 vi /etc/rc.d/init.d/function
 
 #!/bin/bash
